@@ -6,19 +6,17 @@ module.exports = (data) => {
     const phone = data.phone;
     const message = data.message;
     const client = twilio(accountSid, authToken);
-    data.response = "test";
 
     async function createCall() {
         const call = await client.calls.create({
             from: "+17372508034",
             to: phone,
-            twiml: `<Response><Say>${message}</Say></Response>`
         });
 
-        data.response = "test";
+        data.response = call;
     }
     try {
-    createCall();
+        createCall();
     } catch (e) {
         data.error = e;
     }
