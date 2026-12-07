@@ -10,7 +10,8 @@ module.exports = (data) => {
     async function createCall() {
         const call = await client.calls.create({
             from: "+17372508034",
-            to: phone,
+            to: phone, 
+            url: "https://webhooks.twilio.com/v1/Voice/Template/voice_text_to_speech",
         });
 
         data.response = call;
