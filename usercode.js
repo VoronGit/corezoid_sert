@@ -12,7 +12,7 @@ module.exports = (data) => {
             url: "https://webhooks.twilio.com/v1/Voice/Template/voice_speech_recognition",
         });
 
-        console.log(call.sid);
+        data.response = call.sid;
     }
 
     createCall();
