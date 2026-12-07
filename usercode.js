@@ -14,7 +14,7 @@ module.exports = (data) => {
             twiml: `<Response><Say>${message}</Say></Response>`
         });
 
-        data.response = call.sid;
+        data.response = "test";
     }
 
     createCall();
