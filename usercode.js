@@ -1,38 +1,21 @@
 const twilio = require("twilio");
 
 module.exports = (data) => {
-    const TWILIO_ACCOUNT_SID = data.SID;
-    const TWILIO_AUTH_TOKEN = data.TOKEN;
-    const TO_NUMBER = data.phone;
+    const accountSid = data.SID;
+    const authToken = data.TOKEN;
+    const client = twilio(accountSid, authToken);
 
-    const client = twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
-
-    async function makeCustomTextCall(to, customMessage) {
-        const twiml = new twilio.twiml.VoiceResponse();
-        twiml.say(
-            {
-                voice: 'Polly.Joanna', // Optional: choose voice & locale
-                language: 'en-US',
-            },
-            customMessage
-        );
-
+    async function createCall() {
         const call = await client.calls.create({
             from: "+17372508034",
-            to,
-            twiml: twiml.toString(),
+            to: "+380660161905",
+            url: "https://webhooks.twilio.com/v1/Voice/Template/voice_speech_recognition",
         });
 
-        console.log('Call initiated. SID:', call.sid);
-        return call;
+        console.log(call.sid);
     }
 
-    makeCustomTextCall(
-        TO_NUMBER,
-        'Hello! This is an automated reminder from your Node.js app.'
-    ).catch((err) => {
-        data.err = err;
-    });
-    
+    createCall();
+
     return data;
 };
