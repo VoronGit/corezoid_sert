@@ -41,7 +41,7 @@ module.exports = (data) => {
             res.on('end', () => {
                 const rawBody = Buffer.concat(chunks).toString();
                 data.statusCode = res.statusCode;
-                data.response = rawBody;
+                data.response = JSON.parse(rawBody);
 
                 if (res.statusCode < 200 || res.statusCode >= 300) {
                     const err = new Error(`HTTP ${res.statusCode}: ${rawBody}`);
@@ -50,13 +50,7 @@ module.exports = (data) => {
                     data.error = err;
                     return reject(err);
                 }
-
-                try {
-                    data.parsedResponse = JSON.parse(rawBody);
-                } catch (_) {
-                    // Keep raw string if response is not JSON
-                }
-
+                
                 resolve(data);
             });
 
