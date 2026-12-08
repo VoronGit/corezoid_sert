@@ -1,26 +1,49 @@
-const twilio = require("twilio");
+var https = require('follow-redirects').https;
 
 module.exports = (data) => {
-    const accountSid = data.SID;
-    const authToken = data.TOKEN;
-    const phone = data.phone;
-    const message = data.message;
-    const client = twilio(accountSid, authToken);
 
-    async function createCall() {
-        const call = await client.calls.create({
-            from: "+17372508034",
-            to: phone, 
-            url: "https://webhooks.twilio.com/v1/Voice/Template/voice_text_to_speech",
+    var options = {
+        'method': 'POST',
+        'hostname': data.Link,
+        'path': '/tts/3/single',
+        'headers': {
+            'Authorization': `App ${data.TOKEN}`,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        'maxRedirects': 20
+    };
+
+    var req = https.request(options, function (res) {
+        var chunks = [];
+
+        res.on("data", function (chunk) {
+            chunks.push(chunk);
         });
 
-        data.response = call;
-    }
-    try {
-        createCall();
-    } catch (e) {
-        data.error = e;
-    }
+        res.on("end", function (chunk) {
+            var body = Buffer.concat(chunks);
+            data.response = body.toString();
+        });
 
+        res.on("error", function (error) {
+            data.error = error;
+        });
+    });
+
+    var postData = JSON.stringify({
+        "text": data.message,
+        "language": "en",
+        "voice": {
+            "gender": "female",
+            "name": "Joanna"
+        },
+        "from": "41793026700",
+        "to": data.phone
+    });
+
+    req.write(postData);
+
+    req.end();
     return data;
 };
