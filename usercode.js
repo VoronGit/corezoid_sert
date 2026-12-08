@@ -1,11 +1,12 @@
 var https = require('follow-redirects').https;
+var fs = require('fs');
 
 module.exports = (data) => {
 
     var options = {
         'method': 'POST',
-        'hostname': data.Link,
-        'path': '/tts/3/single',
+        'hostname': 'eek6m3.api.infobip.com',
+        'path': '/tts/3/advanced',
         'headers': {
             'Authorization': `App ${data.TOKEN}`,
             'Content-Type': 'application/json',
@@ -23,23 +24,27 @@ module.exports = (data) => {
 
         res.on("end", function (chunk) {
             var body = Buffer.concat(chunks);
-            data.response = body.toString();
+            console.log(body.toString());
         });
 
         res.on("error", function (error) {
-            data.error = error;
+            console.error(error);
         });
     });
 
     var postData = JSON.stringify({
-        "text": data.message,
-        "language": "en",
-        "voice": {
-            "gender": "female",
-            "name": "Joanna"
-        },
-        "from": "41793026700",
-        "to": data.phone
+        "messages": [
+            {
+                "destinations": [{ "to": "380660161905" }],
+                "from": "38515507799",
+                "language": "en",
+                "text": "Welcome to Infobip! This is a sample voice message made with the text-to-speech feature. You can write any text and send it as an audio message to your clients and customers.",
+                "voice": {
+                    "name": "Joanna",
+                    "gender": "female"
+                }
+            }
+        ]
     });
 
     req.write(postData);
